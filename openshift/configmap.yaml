@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: asset-tracker-config
+  labels:
+    app: asset-tracker
+data:
+  DB_URL: jdbc:postgresql://postgresql:5432/assettracker
+  DB_USERNAME: assettracker

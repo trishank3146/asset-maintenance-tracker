@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels:
+    app: asset-tracker
+    component: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: asset-tracker
+      component: backend
+  strategy:
+    type: RollingUpdate          # new pods must be ready before old ones are removed
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: asset-tracker
+        component: backend
+    spec:
+      containers:
+        - name: backend
+          image: image-registry.openshift-image-registry.svc:5000/asset-tracker/backend:latest
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: asset-tracker-config
+            - secretRef:
+                name: asset-tracker-db
+          resources:
+            requests:
+              cpu: 250m
+              memory: 384Mi
+            limits:
+              cpu: "1"
+              memory: 768Mi
+          # Spring Boot Actuator probes
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 40
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  labels:
+    app: asset-tracker
+spec:
+  selector:
+    app: asset-tracker
+    component: backend
+  ports:
+    - port: 8080
+      targetPort: 8080

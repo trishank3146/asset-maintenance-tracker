@@ -1,0 +1,14 @@
+# User stories and acceptance criteria
+
+The project was planned as small user stories, each with acceptance criteria that map to automated tests. They were delivered in short iterations, building and testing one story at a time.
+
+| # | Story | Acceptance criteria | Tests |
+|---|---|---|---|
+| 1 | As a **facility manager**, I want to register assets with a unique tag, so I can track every piece of equipment. | Tag is unique (case-insensitive) and stored in upper case. Required fields are validated with clear messages. New assets are ACTIVE. | `createAndFetchAsset`, `duplicateAssetTagIsAConflict`, `invalidAssetReturnsFieldErrors`, `AssetServiceTest` |
+| 2 | As a **manager**, I want to search and filter assets by type, status and text, so I can find equipment quickly. | Filters can be combined. Results are sorted by tag. | `listAssetsWithFilters` |
+| 3 | As a **planner**, I want to raise work orders with a priority, so urgent work is done first. | The due date defaults from the priority (Critical 1 day, High 3, Medium 7, Low 14). A due date in the past is rejected. The queue is sorted by urgency. | `urgentCorrectiveWorkPutsAssetUnderMaintenanceAndDefaultsDueDate`, `workOrderValidation`, `overdueFilterAndOrdering` |
+| 4 | As a **technician**, I want to move a work order through its lifecycle, so its progress is visible. | OPEN → IN_PROGRESS → COMPLETED, cancellation allowed, COMPLETED and CANCELLED are final. Invalid moves are rejected with the allowed options. Work can't start without an assigned technician. | `WorkOrderStatusTest`, `invalidTransitionIsAConflict`, `startingWorkNeedsATechnician` |
+| 5 | As an **operations lead**, I want an asset taken out of service while urgent repairs are open, so nobody uses broken equipment. | An urgent corrective work order sets the asset to UNDER_MAINTENANCE. Closing the last one sets it back to ACTIVE. | `urgentCorrectiveWorkFlowsThroughItsLifecycle`, `completingTheLastUrgentJobReturnsAssetToService` |
+| 6 | As a **manager**, I want retired assets protected, so history stays correct. | Retired assets get no new work. Assets with open work can't be retired. Assets with history can't be deleted. | `retiredAssetsCannotGetNewWorkAndOpenWorkBlocksRetirement`, `assetsWithHistoryCannotBeDeleted` |
+| 7 | As a **manager**, I want a maintenance dashboard, so I can spot problems early. | Shows counts by status and priority, overdue work, mean time to repair, and the assets with the most repairs. | `summaryReport`, `emptySummaryHasNoRepairTime` |
+| 8 | As an **operator**, I want health checks and metrics, so the platform can restart unhealthy pods and we can monitor the service. | Liveness and readiness endpoints are used by the OpenShift probes. Metrics are available in Prometheus format. | `healthEndpointsForOpenShiftProbes` |
