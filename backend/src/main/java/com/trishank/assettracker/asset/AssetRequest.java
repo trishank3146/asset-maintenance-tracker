@@ -35,4 +35,8 @@ public record AssetRequest(
         /** Optional on create (defaults to ACTIVE); used on update to retire or reactivate. */
         AssetStatus status
 ) {
+    /** Removes spaces around the tag before validation, so " hvac-0100 " is accepted. */
+    public AssetRequest {
+        assetTag = assetTag == null ? null : assetTag.strip();
+    }
 }
